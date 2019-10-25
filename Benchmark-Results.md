@@ -1,135 +1,150 @@
-# 2019-08-28
+# 2019-10-25
 
 benchmark environment:
-4 core middle end vps, cpu model unknown
-ubuntu 18.04.3, kernel 5.0.0-25-generic, somaxconn 65535
+
+- 4 core middle end vps, cpu model unknown
+- ubuntu 18.04.3, kernel 5.0.0-25-generic, somaxconn 65535
+
+result is taken the best of 3.
 
 ## seastar httpd
 
-- git-version: a90afbe037fd96770569a65b2fbbae6532880193 (2019-08-20)
+- git-version: 0daad306994dd71e608377ee5c6d9d3605ead4e0 (20191017)
 - reactor: epoll
 
+``` text
 taskset -c 0 ./a.out --task-quota-ms=20 --smp=1 --reactor-backend=epoll
 taskset -c 2,3 ./wrk -c 100 -t 2 -d 180s --latency --timeout 100s http://127.0.0.1:10000
-
 ```
+
+``` text
 Running 3m test @ http://127.0.0.1:10000
   2 threads and 100 connections
   Thread Stats   Avg      Stdev     Max   +/- Stdev
-    Latency     1.05ms  269.36us  14.19ms   91.52%
-    Req/Sec    47.23k   726.58    52.30k    78.06%
+    Latency     1.00ms  248.36us  13.06ms   89.92%
+    Req/Sec    49.59k   582.18    53.80k    74.00%
   Latency Distribution
-     50%    0.98ms
-     75%    1.01ms
-     90%    1.14ms
-     99%    2.00ms
-  16920595 requests in 3.00m, 2.08GB read
-Requests/sec:  94002.24
-Transfer/sec:     11.83MB
+     50%    0.94ms
+     75%    0.96ms
+     90%    1.12ms
+     99%    1.91ms
+  17769909 requests in 3.00m, 2.18GB read
+Requests/sec:  98720.34
+Transfer/sec:     12.43MB
 ```
 
+``` text
 taskset -c 0 ./a.out --task-quota-ms=20 --smp=1 --reactor-backend=epoll
-taskset -c 2,3 ./wrk -c 10000 -t 2 -d 180s --latency --timeout 100s http://127.0.0.1:10000
-
+laskset -c 2,3 ./wrk -c 10000 -t 2 -d 180s --latency --timeout 100s http://127.0.0.1:10000
 ```
+
+``` text
 Running 3m test @ http://127.0.0.1:10000
   2 threads and 10000 connections
   Thread Stats   Avg      Stdev     Max   +/- Stdev
-    Latency   127.85ms    2.10ms 148.94ms   97.21%
-    Req/Sec    39.27k     1.47k   45.26k    74.47%
+    Latency   123.70ms    1.94ms 147.22ms   97.26%
+    Req/Sec    40.59k     1.22k   44.78k    76.45%
   Latency Distribution
-     50%  127.92ms
-     75%  128.37ms
-     90%  128.96ms
-     99%  130.09ms
-  14050447 requests in 3.00m, 1.73GB read
-Requests/sec:  78019.93
-Transfer/sec:      9.82MB
+     50%  123.76ms
+     75%  124.11ms
+     90%  124.71ms
+     99%  125.80ms
+  14521386 requests in 3.00m, 1.79GB read
+Requests/sec:  80641.12
+Transfer/sec:     10.15MB
 ```
 
+``` text
 taskset -c 0 ./a.out --task-quota-ms=20 --smp=1 --reactor-backend=epoll
 taskset -c 2,3 ./wrk -c 20000 -t 2 -d 180s --latency --timeout 100s http://127.0.0.1:10000
-
 ```
+
+``` text
 Running 3m test @ http://127.0.0.1:10000
   2 threads and 20000 connections
   Thread Stats   Avg      Stdev     Max   +/- Stdev
-    Latency   259.56ms    8.61ms 281.56ms   99.55%
-    Req/Sec    38.65k    10.18k   73.18k    65.05%
+    Latency   252.37ms    9.28ms 275.61ms   99.44%
+    Req/Sec    39.75k     8.31k   76.99k    68.87%
   Latency Distribution
-     50%  260.21ms
-     75%  260.73ms
-     90%  261.33ms
-     99%  262.68ms
-  13146748 requests in 3.00m, 1.62GB read
-Requests/sec:  73031.98
-Transfer/sec:      9.19MB
+     50%  253.19ms
+     75%  253.92ms
+     90%  254.54ms
+     99%  255.77ms
+  13529852 requests in 3.00m, 1.66GB read
+Requests/sec:  75135.23
+Transfer/sec:      9.46MB
 ```
 
+``` text
 taskset -c 0,1 ./a.out --task-quota-ms=20 --smp=2 --reactor-backend=epoll
 taskset -c 2,3 ./wrk -c 100 -t 2 -d 180s --latency --timeout 100s http://127.0.0.1:10000
-
 ```
+
+``` text
 Running 3m test @ http://127.0.0.1:10000
   2 threads and 100 connections
   Thread Stats   Avg      Stdev     Max   +/- Stdev
-    Latency   522.47us  220.72us  16.36ms   94.51%
-    Req/Sec    91.21k     1.24k   95.14k    81.36%
+    Latency   511.60us  272.58us  16.18ms   98.58%
+    Req/Sec    94.14k     1.93k  105.34k    92.39%
   Latency Distribution
-     50%  598.00us
-     75%  661.00us
-     90%  691.00us
+     50%  576.00us
+     75%  648.00us
+     90%  679.00us
      99%  790.00us
-  32670769 requests in 3.00m, 4.02GB read
-Requests/sec: 181490.62
-Transfer/sec:     22.85MB
+  33721807 requests in 3.00m, 4.15GB read
+Requests/sec: 187323.95
+Transfer/sec:     23.58MB
 ```
 
+``` text
 taskset -c 0,1 ./a.out --task-quota-ms=20 --smp=2 --reactor-backend=epoll
 taskset -c 2,3 ./wrk -c 10000 -t 2 -d 180s --latency --timeout 100s http://127.0.0.1:10000
-
 ```
+
+``` text
 Running 3m test @ http://127.0.0.1:10000
   2 threads and 10000 connections
   Thread Stats   Avg      Stdev     Max   +/- Stdev
-    Latency    64.67ms    2.79ms 121.15ms   81.77%
-    Req/Sec    68.88k     1.47k   74.95k    75.92%
+    Latency    63.97ms    3.08ms 113.53ms   78.13%
+    Req/Sec    69.93k     1.90k   76.78k    71.04%
   Latency Distribution
-     50%   64.88ms
-     75%   66.28ms
-     90%   67.31ms
-     99%   72.72ms
-  24645668 requests in 3.00m, 3.03GB read
-Requests/sec: 136865.72
-Transfer/sec:     17.23MB
+     50%   63.60ms
+     75%   65.13ms
+     90%   68.86ms
+     99%   71.93ms
+  25032717 requests in 3.00m, 3.08GB read
+Requests/sec: 138997.48
+Transfer/sec:     17.50MB
 ```
 
+``` text
 taskset -c 0,1 ./a.out --task-quota-ms=20 --smp=2 --reactor-backend=epoll
 taskset -c 2,3 ./wrk -c 20000 -t 2 -d 180s --latency --timeout 100s http://127.0.0.1:10000
-
 ```
+
+``` text
 Running 3m test @ http://127.0.0.1:10000
   2 threads and 20000 connections
   Thread Stats   Avg      Stdev     Max   +/- Stdev
-    Latency   141.38ms   12.63ms 245.96ms   76.92%
-    Req/Sec    65.79k     3.58k   93.87k    71.51%
+    Latency   139.23ms    9.45ms 245.50ms   70.43%
+    Req/Sec    64.21k     2.45k   94.88k    75.00%
   Latency Distribution
-     50%  144.43ms
-     75%  151.39ms
-     90%  153.17ms
-     99%  155.94ms
-  22385611 requests in 3.00m, 2.75GB read
-Requests/sec: 124296.78
-Transfer/sec:     15.65MB
+     50%  142.54ms
+     75%  145.65ms
+     90%  147.94ms
+     99%  151.54ms
+  21825143 requests in 3.00m, 2.68GB read
+Requests/sec: 121203.18
+Transfer/sec:     15.26MB
 ```
 
 ## actix-web
 
-- version: 1.0.5 (2019-07-18)
+- version: 1.0.8 (20190925)
 - reactor: epoll (mio and tokio doesn't support aio, and I didn't use tokio-linux-aio)
 - logging and cookie middlewares are removed, and custom simple handler is added
 
-```
+``` text
 fn hello_world() -> HttpResponse {
     HttpResponse::Ok()
         .content_type("text/plain")
@@ -138,359 +153,396 @@ fn hello_world() -> HttpResponse {
 service(web::resource("/hello").route(web::get().to(hello_world)))
 ```
 
+``` text
 taskset -c 0 ./basics
 taskset -c 2,3 ./wrk -c 100 -t 2 -d 180s --latency --timeout 100s http://127.0.0.1:8080/hello
-
 ```
+
+``` text
 Running 3m test @ http://127.0.0.1:8080/hello
   2 threads and 100 connections
   Thread Stats   Avg      Stdev     Max   +/- Stdev
-    Latency     1.44ms   61.26us  12.12ms   73.74%
-    Req/Sec    34.82k     0.95k   36.32k    75.42%
+    Latency     1.42ms   75.77us  14.03ms   96.61%
+    Req/Sec    35.20k   475.82    37.31k    76.72%
   Latency Distribution
-     50%    1.43ms
-     75%    1.48ms
-     90%    1.52ms
-     99%    1.57ms
-  12474998 requests in 3.00m, 1.32GB read
-Requests/sec:  69304.46
-Transfer/sec:      7.53MB
+     50%    1.42ms
+     75%    1.45ms
+     90%    1.47ms
+     99%    1.52ms
+  12608074 requests in 3.00m, 1.34GB read
+Requests/sec:  70044.36
+Transfer/sec:      7.62MB
 ```
 
+``` text
 taskset -c 0 ./basics
 taskset -c 2,3 ./wrk -c 10000 -t 2 -d 180s --latency --timeout 100s http://127.0.0.1:8080/hello
-
 ```
+
+``` text
 Running 3m test @ http://127.0.0.1:8080/hello
   2 threads and 10000 connections
   Thread Stats   Avg      Stdev     Max   +/- Stdev
-    Latency   152.00ms    5.70ms 434.30ms   95.44%
-    Req/Sec    32.97k     1.57k   36.82k    75.28%
+    Latency   154.00ms    4.80ms 291.13ms   96.09%
+    Req/Sec    32.60k     2.73k   39.51k    68.35%
   Latency Distribution
-     50%  151.73ms
-     75%  152.64ms
-     90%  153.96ms
-     99%  161.48ms
-  11801431 requests in 3.00m, 1.25GB read
-Requests/sec:  65532.18
-Transfer/sec:      7.12MB
+     50%  153.42ms
+     75%  154.37ms
+     90%  155.41ms
+     99%  169.06ms
+  11668019 requests in 3.00m, 1.24GB read
+Requests/sec:  64791.17
+Transfer/sec:      7.04MB
 ```
 
+``` text
 taskset -c 0 ./basics
 taskset -c 2,3 ./wrk -c 20000 -t 2 -d 180s --latency --timeout 100s http://127.0.0.1:8080/hello
-
 ```
+
+``` text
 Running 3m test @ http://127.0.0.1:8080/hello
   2 threads and 20000 connections
   Thread Stats   Avg      Stdev     Max   +/- Stdev
-    Latency   313.25ms   11.18ms 557.72ms   96.55%
-    Req/Sec    32.05k     4.63k   42.69k    67.31%
+    Latency   312.63ms   13.65ms 477.90ms   97.81%
+    Req/Sec    32.11k    10.01k   70.07k    75.20%
   Latency Distribution
-     50%  311.56ms
-     75%  316.90ms
-     90%  320.38ms
-     99%  335.11ms
-  10911531 requests in 3.00m, 1.16GB read
-Requests/sec:  60602.18
-Transfer/sec:      6.59MB
+     50%  313.00ms
+     75%  315.61ms
+     90%  318.93ms
+     99%  330.88ms
+  10929665 requests in 3.00m, 1.16GB read
+Requests/sec:  60714.15
+Transfer/sec:      6.60MB
 ```
 
+``` text
 taskset -c 0,1 ./basics
 taskset -c 2,3 ./wrk -c 100 -t 2 -d 180s --latency --timeout 100s http://127.0.0.1:8080/hello
-
 ```
+
+``` text
 Running 3m test @ http://127.0.0.1:8080/hello
   2 threads and 100 connections
   Thread Stats   Avg      Stdev     Max   +/- Stdev
-    Latency   699.19us  201.32us  17.63ms   99.53%
-    Req/Sec    71.94k     1.18k   81.75k    97.53%
+    Latency   731.17us  156.76us  16.53ms   99.60%
+    Req/Sec    68.62k     1.03k   88.24k    97.39%
   Latency Distribution
-     50%  692.00us
-     75%  702.00us
-     90%  713.00us
-     99%  743.00us
-  25774749 requests in 3.00m, 2.74GB read
-Requests/sec: 143185.85
-Transfer/sec:     15.57MB
+     50%  726.00us
+     75%  736.00us
+     90%  746.00us
+     99%  777.00us
+  24587754 requests in 3.00m, 2.61GB read
+Requests/sec: 136587.49
+Transfer/sec:     14.85MB
 ```
 
+``` text
 taskset -c 0,1 ./basics
 taskset -c 2,3 ./wrk -c 10000 -t 2 -d 180s --latency --timeout 100s http://127.0.0.1:8080/hello
-
 ```
+
+``` text
 Running 3m test @ http://127.0.0.1:8080/hello
   2 threads and 10000 connections
   Thread Stats   Avg      Stdev     Max   +/- Stdev
-    Latency    75.00ms    2.39ms 145.28ms   92.77%
-    Req/Sec    66.62k     2.97k   73.67k    71.97%
+    Latency    79.86ms    1.88ms 186.81ms   93.19%
+    Req/Sec    62.78k     2.55k   69.68k    74.78%
   Latency Distribution
-     50%   75.17ms
-     75%   75.63ms
-     90%   76.02ms
-     99%   82.31ms
-  23833445 requests in 3.00m, 2.53GB read
-Requests/sec: 132356.46
-Transfer/sec:     14.39MB
+     50%   79.82ms
+     75%   80.38ms
+     90%   80.92ms
+     99%   86.35ms
+  22463862 requests in 3.00m, 2.39GB read
+Requests/sec: 124748.53
+Transfer/sec:     13.56MB
 ```
 
+``` text
 taskset -c 0,1 ./basics
 taskset -c 2,3 ./wrk -c 20000 -t 2 -d 180s --latency --timeout 100s http://127.0.0.1:8080/hello
-
 ```
+
+``` text
 Running 3m test @ http://127.0.0.1:8080/hello
   2 threads and 20000 connections
-    Thread Stats   Avg      Stdev     Max   +/- Stdev
-    Latency   146.25ms    5.31ms 194.29ms   89.12%
-    Req/Sec    63.25k     2.95k   92.86k    71.60%
+  Thread Stats   Avg      Stdev     Max   +/- Stdev
+    Latency   160.30ms    5.71ms 203.59ms   92.80%
+    Req/Sec    62.55k     2.39k   91.72k    76.53%
   Latency Distribution
-     50%  145.89ms
-     75%  148.81ms
-     90%  150.42ms
-     99%  163.01ms
-  21464430 requests in 3.00m, 2.28GB read
-Requests/sec: 119237.15
-Transfer/sec:     12.96MB
+     50%  160.00ms
+     75%  161.45ms
+     90%  162.89ms
+     99%  170.85ms
+  21286947 requests in 3.00m, 2.26GB read
+Requests/sec: 118195.03
+Transfer/sec:     12.85MB
 ```
 
 # Asp.NET Core
 
-- version: 3.0 preview 8 (2018-08-15)
+- version: 3.0.0 (2019-09-23)
 - reactor: epoll
 - build: dotnet build -c Release
 - update appsettings.json: set Logging.LogLevel.Default to Warning
 - before execute: export ASPNETCORE_ENVIRONMENT=Production
 
+``` text
 taskset -c 0 dotnet ./bin/Release/netcoreapp3.0/dotnet-web.dll
 taskset -c 2,3 ./wrk -c 100 -t 2 -d 180s --latency --timeout 100s http://127.0.0.1:5000
-
 ```
+
+``` text
 Running 3m test @ http://127.0.0.1:5000
   2 threads and 100 connections
   Thread Stats   Avg      Stdev     Max   +/- Stdev
-    Latency     2.71ms    1.20ms  56.51ms   92.71%
-    Req/Sec    18.76k     2.01k   20.38k    92.14%
+    Latency     2.63ms    2.10ms 119.86ms   98.08%
+    Req/Sec    19.63k     1.84k   21.36k    87.69%
   Latency Distribution
-     50%    2.52ms
-     75%    2.58ms
-     90%    3.30ms
-     99%    5.10ms
-  6720662 requests in 3.00m, 788.35MB read
-Requests/sec:  37330.98
-Transfer/sec:      4.38MB
+     50%    2.43ms
+     75%    2.48ms
+     90%    3.12ms
+     99%    4.88ms
+  7029301 requests in 3.00m, 824.55MB read
+Requests/sec:  39047.94
+Transfer/sec:      4.58MB
 ```
 
+``` text
 taskset -c 0 dotnet ./bin/Release/netcoreapp3.0/dotnet-web.dll
 taskset -c 2,3 ./wrk -c 10000 -t 2 -d 180s --latency --timeout 100s http://127.0.0.1:5000
-
 ```
+
+``` text
 Running 3m test @ http://127.0.0.1:5000
   2 threads and 10000 connections
   Thread Stats   Avg      Stdev     Max   +/- Stdev
-    Latency   347.30ms  165.20ms   7.31s    98.16%
-    Req/Sec    14.96k     9.27k   42.36k    66.50%
+    Latency   845.74ms    4.19s   46.62s    97.77%
+    Req/Sec    16.14k     8.75k   44.14k    64.00%
   Latency Distribution
-     50%  339.30ms
-     75%  374.97ms
-     90%  400.27ms
-     99%  440.28ms
-  5235376 requests in 3.00m, 614.12MB read
-Requests/sec:  29083.50
-Transfer/sec:      3.41MB
+     50%  266.31ms
+     75%  304.72ms
+     90%  339.19ms
+     99%   28.11s 
+  5756128 requests in 3.00m, 675.20MB read
+  Socket errors: connect 0, read 1473, write 0, timeout 0
+Requests/sec:  31961.30
+Transfer/sec:      3.75MB
 ```
 
+``` text
 taskset -c 0 dotnet ./bin/Release/netcoreapp3.0/dotnet-web.dll
-taskset -c 2,3 ./wrk -c 30000 -t 2 -d 180s --latency --timeout 100s http://127.0.0.1:5000
-
+taskset -c 2,3 ./wrk -c 20000 -t 2 -d 180s --latency --timeout 100s http://127.0.0.1:5000
 ```
+
+``` text
 Running 3m test @ http://127.0.0.1:5000
   2 threads and 20000 connections
   Thread Stats   Avg      Stdev     Max   +/- Stdev
-    Latency   719.20ms  414.39ms  27.50s    99.35%
-    Req/Sec    18.07k    18.38k   76.61k    82.85%
+    Latency   786.51ms    3.20s    1.01m    99.20%
+    Req/Sec    17.05k    14.93k   68.38k    70.69%
   Latency Distribution
-     50%  719.28ms
-     75%  755.16ms
-     90%  785.41ms
-     99%  926.96ms
-  4859975 requests in 3.00m, 570.08MB read
-Requests/sec:  26986.83
-Transfer/sec:      3.17MB
+     50%  537.84ms
+     75%  568.92ms
+     90%  609.28ms
+     99%  856.98ms
+  5180774 requests in 3.00m, 607.71MB read
+Requests/sec:  28769.56
+Transfer/sec:      3.37MB
 ```
 
+``` text
 taskset -c 0,1 dotnet ./bin/Release/netcoreapp3.0/dotnet-web.dll
 taskset -c 2,3 ./wrk -c 100 -t 2 -d 180s --latency --timeout 100s http://127.0.0.1:5000
-
 ```
+
+``` text
 Running 3m test @ http://127.0.0.1:5000
   2 threads and 100 connections
   Thread Stats   Avg      Stdev     Max   +/- Stdev
-    Latency     1.61ms    1.80ms  80.98ms   96.04%
-    Req/Sec    36.59k     2.09k   52.09k    95.69%
+    Latency     1.58ms    1.78ms  76.49ms   96.15%
+    Req/Sec    37.24k     1.97k   53.58k    95.14%
   Latency Distribution
-     50%    1.33ms
-     75%    1.43ms
-     90%    1.59ms
+     50%    1.31ms
+     75%    1.41ms
+     90%    1.56ms
      99%   10.98ms
-  13107697 requests in 3.00m, 1.50GB read
-Requests/sec:  72811.97
-Transfer/sec:      8.54MB
+  13338610 requests in 3.00m, 1.53GB read
+Requests/sec:  74091.05
+Transfer/sec:      8.69MB
 ```
 
+``` text
 taskset -c 0,1 dotnet ./bin/Release/netcoreapp3.0/dotnet-web.dll
 taskset -c 2,3 ./wrk -c 10000 -t 2 -d 180s --latency --timeout 100s http://127.0.0.1:5000
-
 ```
+
+``` text
 Running 3m test @ http://127.0.0.1:5000
   2 threads and 10000 connections
   Thread Stats   Avg      Stdev     Max   +/- Stdev
-    Latency   164.64ms   54.26ms   3.50s    95.63%
-    Req/Sec    30.49k     9.42k   53.21k    67.26%
+    Latency   262.32ms    1.14s   21.15s    98.87%
+    Req/Sec    31.00k     9.43k   56.53k    68.07%
   Latency Distribution
-     50%  159.71ms
-     75%  182.26ms
-     90%  200.73ms
-     99%  232.79ms
-  10908726 requests in 3.00m, 1.25GB read
-Requests/sec:  60572.02
-Transfer/sec:      7.11MB
+     50%  155.70ms
+     75%  177.60ms
+     90%  200.06ms
+     99%    2.76s
+  11089468 requests in 3.00m, 1.27GB read
+Requests/sec:  61592.10
+Transfer/sec:      7.22MB
 ```
 
+``` text
 taskset -c 0,1 dotnet ./bin/Release/netcoreapp3.0/dotnet-web.dll
 taskset -c 2,3 ./wrk -c 20000 -t 2 -d 180s --latency --timeout 100s http://127.0.0.1:5000
-
 ```
+
+``` text
 Running 3m test @ http://127.0.0.1:5000
   2 threads and 20000 connections
   Thread Stats   Avg      Stdev     Max   +/- Stdev
-    Latency   341.24ms  152.11ms   7.14s    98.74%
-    Req/Sec    30.15k    15.64k   70.67k    64.35%
+    Latency   348.30ms  459.87ms  16.46s    99.64%
+    Req/Sec    30.90k    15.06k   73.64k    65.08%
   Latency Distribution
-     50%  329.01ms
-     75%  371.28ms
-     90%  416.42ms
-     99%  496.94ms
-  10120349 requests in 3.00m, 1.16GB read
-Requests/sec:  56215.63
-Transfer/sec:      6.59MB
+     50%  318.66ms
+     75%  360.59ms
+     90%  401.39ms
+     99%  475.34ms
+  10410531 requests in 3.00m, 1.19GB read
+Requests/sec:  57825.37
+Transfer/sec:      6.78MB
 ```
 
 ## cpv-framework
 
-- git version: 360d252e3cbabd04f231a20d6128b09e7c78919d (2019-08-28)
+- version: 0.1 (2019-10-21)
 - reactor: epoll
 
-taskset -c 0 ../build/cpvframework-tmp/CPVFrameworkTmp --task-quota-ms=20 --smp=1 --reactor-backend=epoll
+``` text
+taskset -c 0 ../build/cpvframework-tmp-release/CPVFrameworkTmp --task-quota-ms=20 --smp=1 --reactor-backend=epoll
 taskset -c 2,3 ./wrk -c 100 -t 2 -d 180s --latency --timeout 100s http://127.0.0.1:8000
-
 ```
+
+``` text
 Running 3m test @ http://127.0.0.1:8000
   2 threads and 100 connections
   Thread Stats   Avg      Stdev     Max   +/- Stdev
-    Latency     1.12ms  171.57us  10.69ms   91.89%
-    Req/Sec    44.69k   647.23    55.72k    82.44%
+    Latency     1.10ms  162.10us  10.42ms   90.79%
+    Req/Sec    45.41k   672.68    51.41k    76.31%
   Latency Distribution
-     50%    1.10ms
-     75%    1.13ms
-     90%    1.17ms
-     99%    2.00ms
-  16011316 requests in 3.00m, 2.61GB read
-Requests/sec:  88945.54
-Transfer/sec:     14.84MB
+     50%    1.09ms
+     75%    1.12ms
+     90%    1.16ms
+     99%    1.91ms
+  16267575 requests in 3.00m, 2.65GB read
+Requests/sec:  90374.47
+Transfer/sec:     15.08MB
 ```
 
-taskset -c 0 ../build/cpvframework-tmp/CPVFrameworkTmp --task-quota-ms=20 --smp=1 --reactor-backend=epoll
+``` text
+taskset -c 0 ../build/cpvframework-tmp-release/CPVFrameworkTmp --task-quota-ms=20 --smp=1 --reactor-backend=epoll
 taskset -c 2,3 ./wrk -c 10000 -t 2 -d 180s --latency --timeout 100s http://127.0.0.1:8000
-
 ```
+
+``` text
 Running 3m test @ http://127.0.0.1:8000
   2 threads and 10000 connections
   Thread Stats   Avg      Stdev     Max   +/- Stdev
-    Latency   130.51ms    1.44ms 189.26ms   86.94%
-    Req/Sec    38.48k     0.95k   41.07k    92.83%
+    Latency   125.93ms    1.51ms 161.23ms   97.28%
+    Req/Sec    39.88k   687.14    42.48k    97.11%
   Latency Distribution
-     50%  130.63ms
-     75%  131.20ms
-     90%  131.65ms
-     99%  132.37ms
-  13767876 requests in 3.00m, 2.24GB read
-Requests/sec:  76464.58
-Transfer/sec:     12.76MB
+     50%  125.93ms
+     75%  126.46ms
+     90%  126.88ms
+     99%  127.57ms
+  14268369 requests in 3.00m, 2.33GB read
+Requests/sec:  79240.54
+Transfer/sec:     13.22MB
 ```
 
+``` text
 taskset -c 0 ../build/cpvframework-tmp/CPVFrameworkTmp --task-quota-ms=20 --smp=1 --reactor-backend=epoll
 taskset -c 2,3 ./wrk -c 20000 -t 2 -d 180s --latency --timeout 100s http://127.0.0.1:8000
-
 ```
+
+``` text
 Running 3m test @ http://127.0.0.1:8000
   2 threads and 20000 connections
   Thread Stats   Avg      Stdev     Max   +/- Stdev
-    Latency   253.60ms   10.05ms 279.59ms   99.33%
-    Req/Sec    39.57k     7.92k   76.80k    69.48%
+    Latency   243.86ms   12.79ms 297.45ms   98.80%
+    Req/Sec    41.13k    10.13k   78.12k    64.08%
   Latency Distribution
-     50%  254.49ms
-     75%  255.51ms
-     90%  256.26ms
-     99%  257.41ms
-  13465908 requests in 3.00m, 2.19GB read
-Requests/sec:  74793.67
-Transfer/sec:     12.48MB
+     50%  245.19ms
+     75%  246.14ms
+     90%  246.67ms
+     99%  247.45ms
+  13998283 requests in 3.00m, 2.28GB read
+Requests/sec:  77728.01
+Transfer/sec:     12.97MB
 ```
 
-taskset -c 0,1 ../build/cpvframework-tmp/CPVFrameworkTmp --task-quota-ms=20 --smp=2 --reactor-backend=epoll
+``` text
+taskset -c 0,1 ../build/cpvframework-tmp-release/CPVFrameworkTmp --task-quota-ms=20 --smp=2 --reactor-backend=epoll
 taskset -c 2,3 ./wrk -c 100 -t 2 -d 180s --latency --timeout 100s http://127.0.0.1:8000
-
 ```
+
+``` text
 Running 3m test @ http://127.0.0.1:8000
   2 threads and 100 connections
   Thread Stats   Avg      Stdev     Max   +/- Stdev
-    Latency   559.41us  201.81us  12.68ms   82.30%
-    Req/Sec    88.27k     0.89k   90.50k    81.36%
+    Latency   530.42us  195.26us  12.75ms   80.52%
+    Req/Sec    92.81k     1.03k   95.80k    83.28%
   Latency Distribution
-     50%  480.00us
-     75%  502.00us
-     90%    0.94ms
-     99%    1.00ms
-  31620224 requests in 3.00m, 5.15GB read
-Requests/sec: 175665.87
-Transfer/sec:     29.32MB
+     50%  449.00us
+     75%  473.00us
+     90%    0.88ms
+     99%    0.94ms
+  33246220 requests in 3.00m, 5.42GB read
+Requests/sec: 184696.42
+Transfer/sec:     30.82MB
 ```
 
-taskset -c 0,1 ../build/cpvframework-tmp/CPVFrameworkTmp --task-quota-ms=20 --smp=2 --reactor-backend=epoll
+``` text
+taskset -c 0,1 ../build/cpvframework-tmp-release/CPVFrameworkTmp --task-quota-ms=20 --smp=2 --reactor-backend=epoll
 taskset -c 2,3 ./wrk -c 10000 -t 2 -d 180s --latency --timeout 100s http://127.0.0.1:8000
-
 ```
+
+``` text
 Running 3m test @ http://127.0.0.1:8000
   2 threads and 10000 connections
   Thread Stats   Avg      Stdev     Max   +/- Stdev
-    Latency    63.81ms    3.76ms 125.79ms   70.06%
-    Req/Sec    69.39k     1.20k   76.75k    86.50%
+    Latency    62.06ms    2.99ms 117.84ms   79.81%
+    Req/Sec    71.58k     2.52k   81.52k    70.88%
   Latency Distribution
-     50%   64.96ms
-     75%   66.41ms
-     90%   67.43ms
-     99%   68.90ms
-  24830031 requests in 3.00m, 4.05GB read
-Requests/sec: 137893.25
-Transfer/sec:     23.01MB
+     50%   62.29ms
+     75%   63.72ms
+     90%   64.96ms
+     99%   69.97ms
+  25629260 requests in 3.00m, 4.18GB read
+Requests/sec: 142340.35
+Transfer/sec:     23.76MB
 ```
 
+``` text
 taskset -c 0,1 ../build/cpvframework-tmp/CPVFrameworkTmp --task-quota-ms=20 --smp=2 --reactor-backend=epoll
 taskset -c 2,3 ./wrk -c 20000 -t 2 -d 180s --latency --timeout 100s http://127.0.0.1:8000
-
 ```
+
+``` text
 Running 3m test @ http://127.0.0.1:8000
   2 threads and 20000 connections
   Thread Stats   Avg      Stdev     Max   +/- Stdev
-    Latency   138.20ms    9.79ms 237.93ms   73.13%
-    Req/Sec    64.94k     2.68k   92.20k    75.27%
+    Latency   135.54ms    9.31ms 208.30ms   72.40%
+    Req/Sec    65.56k     3.54k   94.34k    70.28%
   Latency Distribution
-     50%  140.28ms
-     75%  144.98ms
-     90%  147.83ms
-     99%  152.26ms
-  22084957 requests in 3.00m, 3.60GB read
-Requests/sec: 122610.02
-Transfer/sec:     20.46MB
+     50%  136.24ms
+     75%  141.78ms
+     90%  146.26ms
+     99%  152.97ms
+  22303737 requests in 3.00m, 3.64GB read
+Requests/sec: 123863.25
+Transfer/sec:     20.67MB
 ```
 
 # chart
@@ -500,43 +552,43 @@ https://codepen.io/plotly/pen/GJeKmY
 ``` javascript
 var x = ['1 core 100 conn', '1 core 10K conn', '1 core 20K conn', '2 core 100 conn', '2 core 10K conn', '2 core 20K conn'];
 
-var seastarResult = [94002.24, 78019.93, 73031.98, 181490.62, 136865.72, 124296.78];
+var seastarResult = [98720.34, 80641.12, 75135.23, 187323.95, 138997.48, 121203.18];
 var seastar = {
   x: x, 
   y: seastarResult,
   text: seastarResult,
   textposition: 'auto',
-  name: 'seastar httpd', 
+  name: 'seastar httpd 20191017', 
   type: 'bar'
 };
 
-var actixResult = [69304.46, 65532.18, 60602.18, 143185.85, 132356.46, 119237.15];
+var actixResult = [70044.36, 64791.17, 60714.15, 136587.49, 124748.53, 118195.03];
 var actix = {
   x: x,
   y: actixResult,
   text: actixResult,
   textposition: 'auto',
-  name: 'actix-web', 
+  name: 'actix-web 1.0.8', 
   type: 'bar'
 };
 
-var aspnetResult = [37330.98, 29083.50, 26986.83, 72811.97, 60572.02, 56215.63];
+var aspnetResult = [39047.94, 31961.30, 28769.56, 74091.05, 61592.10, 57825.37];
 var aspnet = {
   x: x,
   y: aspnetResult,
   text: aspnetResult,
   textposition: 'auto',
-  name: 'Asp.NET Core', 
+  name: 'Asp.NET Core 3.0.0', 
   type: 'bar'
 };
 
-var cpvResult = [88945.54, 76464.58, 74793.67, 175665.87, 137893.25, 122610.02];
+var cpvResult = [90374.47, 79240.54, 77728.01, 184696.42, 142340.35, 123863.25];
 var cpv = {
-  x: x, 
+  x: x,
   y: cpvResult,
   text: cpvResult,
   textposition: 'auto',
-  name: 'cpv-framework', 
+  name: 'cpv-framework 0.1', 
   type: 'bar'
 };
 
@@ -548,4 +600,4 @@ Plotly.newPlot('myDiv', data, layout);
 
 Requests per second:
 
-<img width="1405" alt="screenshot" src="https://user-images.githubusercontent.com/16222094/63829428-766a2c80-c9a4-11e9-9ddc-61b611a54003.png">
+<img width="1138" alt="newplot" src="https://user-images.githubusercontent.com/16222094/67549682-ce70a580-f73f-11e9-98c9-37dec02c29c7.png">
