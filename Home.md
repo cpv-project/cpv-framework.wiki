@@ -6,4 +6,4 @@ This wiki only store benchmark results or profile records for now.
 
 ## Benchmark results
 
-TODO
+[Benchmark results](https://github.com/cpv-project/cpv-framework/wiki/Benchmark-Results)
